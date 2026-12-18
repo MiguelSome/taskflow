@@ -40,3 +40,6 @@ build/
 
 # IntelliJ IDEA (toda la carpeta local)
 .idea/
+
+# Local-only docs
+AGENTS.md
