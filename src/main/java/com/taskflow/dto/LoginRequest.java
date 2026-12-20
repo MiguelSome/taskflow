@@ -1,4 +1,14 @@
 package com.taskflow.dto;
 
-public record LoginRequest() {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record LoginRequest(
+        @NotBlank(message = "Email es obligatorio")
+        @Email(message = "El email no tiene un formato válido")
+        String email,
+
+        @NotBlank(message = "La contraseña es obligatoria")
+        String password
+) {
 }
