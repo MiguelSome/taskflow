@@ -1,6 +1,7 @@
 package com.taskflow.service;
 
 import com.taskflow.dto.TareaCreateRequest;
+import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
 import com.taskflow.entity.Tarea;
 import com.taskflow.entity.Usuario;
@@ -112,5 +113,36 @@ public class TareaService {
         return tareas.stream()
                 .map(this::toResponse)
                 .toList();
+    }
+    @Transactional
+    public TareaResponse actualizarEstado(Long tareaId, TareaEstadoUpdateRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+        Tarea tarea = tareaRepository.findById(tareaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarea no encontrada."));
+
+        validarPuedeCambiarEstado(usuario, tarea);
+        tarea.setEstado(request.estado());
+
+        Tarea guardada = tareaRepository.save(tarea);
+        return toResponse(guardada);
+    }
+    private void validarPuedeCambiarEstado(Usuario usuario, Tarea tarea) {
+        String rol = usuario.getRol().getNombre();
+        if ("ADMIN".equals(rol)) {
+            return;
+        }
+        if ("MANAGER".equals(rol)) {
+            if (!tarea.getCreador().getId().equals(usuario.getId())) {
+                throw new ForbiddenException("Un manager solo puede editar tareas que creo");
+            }
+            return;
+        }
+        if ("EMPLOYEE".equals(rol)) {
+            if (tarea.getAsignadoA() == null || !tarea.getAsignadoA().getId().equals(usuario.getId())) {
+                throw new ForbiddenException("Solo puedes cambiar el estado de tus tareas asignadas");
+            }
+            return;
+        }
+        throw new ForbiddenException("Rol no autorizado para cambiar estado");
     }
 }

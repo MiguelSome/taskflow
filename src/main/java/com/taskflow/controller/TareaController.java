@@ -2,6 +2,7 @@ package com.taskflow.controller;
 
 
 import com.taskflow.dto.TareaCreateRequest;
+import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
 import com.taskflow.service.TareaService;
 import jakarta.validation.Valid;
@@ -29,5 +30,11 @@ public class TareaController {
     @GetMapping
     public List<TareaResponse> listarTareas() {
         return tareaService.listarTareas();
+    }
+    @PatchMapping("/{id}/estado")
+    public TareaResponse actualizarEStado(@PathVariable Long id,
+                                          @Valid @RequestBody
+                                          TareaEstadoUpdateRequest request){
+        return tareaService.actualizarEstado(id, request);
     }
 }
