@@ -4,6 +4,7 @@ package com.taskflow.controller;
 import com.taskflow.dto.TareaCreateRequest;
 import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
+import com.taskflow.dto.TareaUpdateRequest;
 import com.taskflow.service.TareaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -40,5 +41,10 @@ public class TareaController {
     @GetMapping("/{id}")
     TareaResponse obtenerTarea(@PathVariable Long id){
         return tareaService.obtenerTarea(id);
+    }
+    @PutMapping("/{id}")
+    public TareaResponse actualizarTarea(@PathVariable Long id,
+                                         @Valid @RequestBody TareaUpdateRequest request){
+        return tareaService.actualizarTarea(id, request);
     }
 }

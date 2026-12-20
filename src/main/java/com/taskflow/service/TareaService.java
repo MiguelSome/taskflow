@@ -3,6 +3,7 @@ package com.taskflow.service;
 import com.taskflow.dto.TareaCreateRequest;
 import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
+import com.taskflow.dto.TareaUpdateRequest;
 import com.taskflow.entity.Tarea;
 import com.taskflow.entity.Usuario;
 import com.taskflow.exception.ConflictException;
@@ -177,5 +178,41 @@ public class TareaService {
             throw new ForbiddenException("No tiene permiso para ver esta tarea.");
         }
         throw new ForbiddenException("Rol no autorizado.");
+    }
+    @Transactional
+    public TareaResponse actualizarTarea(Long tareaId, TareaUpdateRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+        Tarea tarea = tareaRepository.findById(tareaId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tarea no encontrada"));
+        validarPuedeEditarTarea(usuario, tarea);
+
+        tarea.setTitulo(request.titulo());
+        tarea.setDescripcion(request.descripcion());
+        tarea.setPrioridad(request.prioridad());
+        tarea.setFechaLimite(request.fechaLimite());
+
+        if (request.asignadoAId() == null) {
+            tarea.setAsignadoA(null);
+        } else {
+            Usuario asignado = usuarioRepository.findById(request.asignadoAId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Usuario asignado no encontrado."));
+            validarAsignacion(usuario, asignado);
+            tarea.setAsignadoA(asignado);
+        }
+        Tarea guardada = tareaRepository.save(tarea);
+        return toResponse(guardada);
+    }
+    private void validarPuedeEditarTarea(Usuario usuario, Tarea tarea) {
+        String rol = usuario.getRol().getNombre();
+        if ("ADMIN".equals(rol)) {
+            return;
+        }
+        if ("MANAGER".equals(rol)) {
+            if(!tarea.getCreador().getId().equals(usuario.getId())) {
+                throw new ForbiddenException("Un manager solo puede editar tareas que creó.");
+            }
+            return;
+        }
+        throw new ForbiddenException("No tiene permisos para editar esta tarea.");
     }
 }
