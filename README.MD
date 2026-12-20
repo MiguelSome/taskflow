@@ -27,24 +27,30 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `Rol`, `Usuario`, `Tarea` (+ enums de prioridad y estado)
 - Endpoint de health check:
   - `GET /api/health`
-- API de roles:
+- API de roles (protegida por rol `ADMIN`):
   - `GET /api/roles`
-- API de usuarios:
+- API de usuarios (protegida por rol `ADMIN`):
   - `GET /api/usuarios` (listar)
   - `POST /api/usuarios` (crear)
+- Autenticación con JWT:
+  - `POST /api/auth/login` (emite token JWT)
+- Autorización por rol con Spring Security + filtro JWT.
 - Validación de entrada con Bean Validation (`@Valid`).
 - Hash de contraseñas con BCrypt.
 - Manejo global de errores con respuestas HTTP claras:
   - `400` validación
+  - `401` no autenticado / token inválido
+  - `403` sin permisos
   - `404` recurso no encontrado
   - `409` conflicto (ej. email duplicado)
 
 ### En progreso / pendiente
 
-- Autenticación con JWT (login y emisión de token).
-- Autorización por rol en endpoints (ADMIN / MANAGER / EMPLOYEE).
-- Gestión completa de tareas (CRUD, filtros, paginación, reglas por rol).
+- Gestión completa de tareas (CRUD, filtros, búsqueda, paginación, reglas por rol).
+- Reglas de autorización de negocio (equipo de manager, edición limitada, etc.).
 - Dashboard de métricas.
+- Tests automatizados (JUnit/Mockito).
+- Documentación de API (OpenAPI/Swagger).
 - Frontend (HTML, CSS, JavaScript).
 
 ## Stack tecnológico
@@ -53,7 +59,8 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
 - **Spring Boot 3**
 - **Spring Web**
 - **Spring Data JPA / Hibernate**
-- **Spring Security** (configuración inicial)
+- **Spring Security**
+- **JWT (jjwt)**
 - **Bean Validation (Jakarta Validation)**
 - **MySQL** (MySQL Workbench)
 - **Flyway** (migraciones SQL)
@@ -118,6 +125,8 @@ La aplicación lee estas propiedades desde `application.properties`:
 
 - `DB_USER` (por defecto `root`)
 - `DB_PASSWORD` (por defecto vacío)
+- `JWT_SECRET` (opcional en desarrollo; tiene valor por defecto)
+- `JWT_EXPIRATION_MS` (opcional; por defecto `3600000`)
 
 Ejemplo en macOS/Linux:
 
@@ -140,54 +149,66 @@ La API arranca en:
 
 ## Endpoints actuales
 
-### Health
+### Público
 
-- `GET /api/health`
-- Respuesta esperada:
+- `GET /api/health` — health check
+- `POST /api/auth/login` — login y emisión de JWT
 
-```json
-{"status":"OK"}
+Ejemplo de login:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{
+    "email": "admin@taskflow.com",
+    "password": "123456"
+  }'
 ```
 
-### Roles
+### Protegidos (requieren JWT)
 
-- `GET /api/roles`
+Enviar el token en la cabecera:
 
-### Usuarios
+```text
+Authorization: Bearer <tu_token>
+```
 
-- `GET /api/usuarios`
-- `POST /api/usuarios`
+- `GET /api/roles` (ADMIN)
+- `GET /api/usuarios` (ADMIN)
+- `POST /api/usuarios` (ADMIN)
 
 Ejemplo de creación de usuario:
 
 ```bash
 curl -X POST http://localhost:8080/api/usuarios \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <tu_token_admin>" \
   -d '{
-    "nombreCompleto": "Admin Demo",
-    "email": "admin@taskflow.com",
+    "nombreCompleto": "Empleado Demo",
+    "email": "empleado@taskflow.com",
     "password": "123456",
-    "rolId": 1
+    "rolId": 3
   }'
 ```
 
 ## Seguridad (estado actual)
 
-- Spring Security configurado con reglas iniciales.
-- Endpoint público temporalmente para desarrollo:
-  - `/api/health`
-  - `/api/roles`
-  - `/api/usuarios/**` (temporal, se protegerá con JWT)
+- Spring Security configurado en modo **stateless** (JWT).
+- Login con validación de credenciales y contraseña cifrada con BCrypt.
+- Filtro JWT para autenticar peticiones protegidas.
+- Autorización por rol en endpoints (`ADMIN` en gestión de usuarios/roles).
+- Respuestas de seguridad en JSON (`401` / `403`).
 - Contraseñas almacenadas con **BCrypt** (nunca en texto plano).
 - Validación de datos en backend.
 
 ## Próximos pasos
 
-- Implementar login con JWT.
-- Proteger endpoints por rol.
-- Añadir módulo de tareas (CRUD + reglas de negocio).
-- Añadir métricas de dashboard.
+- Implementar módulo de tareas (crear, listar, asignar, actualizar estado, editar).
+- Aplicar reglas de negocio por rol (ADMIN / MANAGER / EMPLOYEE).
+- Añadir filtros, búsqueda y paginación en tareas.
+- Crear endpoints de dashboard/métricas.
 - Añadir tests (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
+- Desarrollar frontend (HTML, CSS, JavaScript).
 
 ## Autor
 
