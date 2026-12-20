@@ -37,4 +37,8 @@ public class TareaController {
                                           TareaEstadoUpdateRequest request){
         return tareaService.actualizarEstado(id, request);
     }
+    @GetMapping("/{id}")
+    TareaResponse obtenerTarea(@PathVariable Long id){
+        return tareaService.obtenerTarea(id);
+    }
 }

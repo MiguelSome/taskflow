@@ -145,4 +145,37 @@ public class TareaService {
         }
         throw new ForbiddenException("Rol no autorizado para cambiar estado");
     }
+    @Transactional(readOnly = true)
+    public TareaResponse obtenerTarea(Long tareaId) {
+        Usuario usuario = getUsuarioAutenticado();
+        Tarea tarea = tareaRepository.findById(tareaId)
+                        .orElseThrow(()-> new ResourceNotFoundException("Tarea no encontrada"));
+        validarPuedeVerTarea(usuario, tarea);
+        return toResponse(tarea);
+    }
+    private void validarPuedeVerTarea(Usuario usuario, Tarea tarea) {
+        String rol = usuario.getRol().getNombre();
+        if ("ADMIN".equals(rol)) {
+            return;
+        }
+        if ("MANAGER".equals(rol)) {
+            boolean creadaPorManager = tarea.getCreador().getId().equals(usuario.getId());
+            boolean asignadaASuEquipo = tarea.getAsignadoA() != null
+                    && tarea.getAsignadoA().getManager() != null
+                    && tarea.getAsignadoA().getManager().getId().equals(usuario.getId());
+            if (creadaPorManager || asignadaASuEquipo) {
+                return;
+            }
+            throw new ForbiddenException("No tiene permiso para ver esta tarea.");
+        }
+        if ("EMPLOYEE".equals(rol)) {
+            boolean asignadoAEmpleado = tarea.getAsignadoA() != null
+                    && tarea.getAsignadoA().getId().equals(usuario.getId());
+            if (asignadoAEmpleado) {
+                return;
+            }
+            throw new ForbiddenException("No tiene permiso para ver esta tarea.");
+        }
+        throw new ForbiddenException("Rol no autorizado.");
+    }
 }
