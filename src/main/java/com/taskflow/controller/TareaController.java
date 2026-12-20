@@ -1,0 +1,33 @@
+package com.taskflow.controller;
+
+
+import com.taskflow.dto.TareaCreateRequest;
+import com.taskflow.dto.TareaResponse;
+import com.taskflow.service.TareaService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/tareas")
+public class TareaController {
+
+    private final TareaService tareaService;
+
+    public TareaController(TareaService tareaService) {
+        this.tareaService = tareaService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public TareaResponse crearTarea(@Valid @RequestBody TareaCreateRequest request)
+    {
+        return tareaService.crearTarea(request);
+    }
+    @GetMapping
+    public List<TareaResponse> listarTareas() {
+        return tareaService.listarTareas();
+    }
+}

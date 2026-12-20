@@ -31,7 +31,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/health", "/api/auth/**").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers("/api/roles/**", "/api/uuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/api/roles/**", "/api/usuarios/**").hasRole("ADMIN")
+                        .requestMatchers("/api/tareas/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter,
