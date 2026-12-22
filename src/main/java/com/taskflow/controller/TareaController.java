@@ -5,6 +5,8 @@ import com.taskflow.dto.TareaCreateRequest;
 import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
 import com.taskflow.dto.TareaUpdateRequest;
+import com.taskflow.entity.EstadoTarea;
+import com.taskflow.entity.Prioridad;
 import com.taskflow.service.TareaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -29,8 +31,12 @@ public class TareaController {
         return tareaService.crearTarea(request);
     }
     @GetMapping
-    public List<TareaResponse> listarTareas() {
-        return tareaService.listarTareas();
+    public List<TareaResponse> listarTareas(
+            @RequestParam(required = false) EstadoTarea estado,
+            @RequestParam(required = false) Prioridad prioridad
+    ) {
+
+        return tareaService.listarTareas(estado, prioridad);
     }
     @PatchMapping("/{id}/estado")
     public TareaResponse actualizarEStado(@PathVariable Long id,

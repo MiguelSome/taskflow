@@ -4,6 +4,8 @@ import com.taskflow.dto.TareaCreateRequest;
 import com.taskflow.dto.TareaEstadoUpdateRequest;
 import com.taskflow.dto.TareaResponse;
 import com.taskflow.dto.TareaUpdateRequest;
+import com.taskflow.entity.EstadoTarea;
+import com.taskflow.entity.Prioridad;
 import com.taskflow.entity.Tarea;
 import com.taskflow.entity.Usuario;
 import com.taskflow.exception.ConflictException;
@@ -101,17 +103,19 @@ public class TareaService {
         );
     }
     @Transactional(readOnly = true)
-    public List<TareaResponse> listarTareas() {
+    public List<TareaResponse> listarTareas(EstadoTarea estado, Prioridad prioridad) {
         Usuario usuario = getUsuarioAutenticado();
         String rol = usuario.getRol().getNombre();
-
-        List<Tarea> tareas = switch (rol) {
+        List<Tarea> tareas = switch (rol){
             case "ADMIN" -> tareaRepository.findAll();
             case "MANAGER" -> tareaRepository.findVisiblesParaManager(usuario.getId());
             case "EMPLOYEE" -> tareaRepository.findByAsignadoA_Id(usuario.getId());
             default -> throw new ForbiddenException("Rol no autorizado para listar tareas");
         };
+
         return tareas.stream()
+                .filter(tarea -> estado == null || tarea.getEstado() == estado)
+                .filter(tarea -> prioridad == null || tarea.getPrioridad() == prioridad)
                 .map(this::toResponse)
                 .toList();
     }
