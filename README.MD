@@ -238,7 +238,7 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Probar reglas de tareas con usuarios MANAGER/EMPLOYEE reales.
+- Cerrar fase 5 con commit/push de los cambios pendientes (código + README).
 - Añadir paginación y ordenación en tareas.
 - Crear endpoints de dashboard/métricas.
 - Añadir tests (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
