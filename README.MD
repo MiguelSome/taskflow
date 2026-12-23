@@ -43,26 +43,26 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `403` sin permisos
   - `404` recurso no encontrado
   - `409` conflicto (ej. email duplicado)
-- Módulo de tareas (fase 5 en progreso):
+- Módulo de tareas (fase 5 completada en backend base):
   - `POST /api/tareas` (crear tarea)
   - `GET /api/tareas` (listar tareas visibles según rol)
-  - `GET /api/tareas?estado=...&prioridad=...` (filtros opcionales por estado/prioridad)
+  - `GET /api/tareas?estado=...&prioridad=...&page=0&size=10&sort=fechaCreacion,desc` (filtros opcionales + paginación/ordenación)
   - `GET /api/tareas/{id}` (detalle de tarea con control de visibilidad)
   - `PATCH /api/tareas/{id}/estado` (cambiar estado con reglas por rol)
   - `PUT /api/tareas/{id}` (editar tarea con reglas por rol)
-- Reglas de negocio aplicadas en tareas (parcial):
+- Reglas de negocio aplicadas en tareas:
   - El creador de la tarea se obtiene del usuario autenticado (JWT).
   - Una tarea puede crearse sin asignar (queda en cola).
   - Solo `ADMIN` y `MANAGER` pueden crear tareas.
   - `MANAGER` solo puede asignar tareas a usuarios de su equipo.
   - `MANAGER` solo puede editar tareas que él creó.
   - `EMPLOYEE` puede cambiar el estado solo de sus tareas asignadas.
+  - Pruebas manuales 5.7 validadas con usuarios `MANAGER`/`EMPLOYEE` reales (200/401/403 según caso).
+  - Paginación y ordenación validadas en `GET /api/tareas` (`page`, `size`, `sort`).
 
 ### En progreso / pendiente
 
-- Pruebas funcionales de reglas con usuarios `MANAGER`/`EMPLOYEE` reales.
-- Paginación y ordenación en tareas.
-- Reglas adicionales de autorización de negocio (equipo de manager, edición limitada, etc.) en más casos.
+- Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Dashboard de métricas.
 - Tests automatizados (JUnit/Mockito).
 - Documentación de API (OpenAPI/Swagger).
@@ -192,7 +192,7 @@ Authorization: Bearer <tu_token>
 - `GET /api/usuarios` (ADMIN)
 - `POST /api/usuarios` (ADMIN)
 - `POST /api/tareas` (ADMIN, MANAGER)
-- `GET /api/tareas` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol; filtros opcionales `estado`, `prioridad`)
+- `GET /api/tareas` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol; filtros opcionales `estado`, `prioridad`; paginación y ordenación con `page`, `size`, `sort`)
 - `GET /api/tareas/{id}` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol)
 - `PATCH /api/tareas/{id}/estado` (ADMIN, MANAGER creador, EMPLOYEE asignado)
 - `PUT /api/tareas/{id}` (ADMIN, MANAGER creador)
@@ -238,8 +238,7 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Cerrar fase 5 con commit/push de los cambios pendientes (código + README).
-- Añadir paginación y ordenación en tareas.
+- Hacer commit/push de los cambios de la fase 5.8 (paginación/ordenación en tareas + README).
 - Crear endpoints de dashboard/métricas.
 - Añadir tests (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
 - Desarrollar frontend (HTML, CSS, JavaScript).

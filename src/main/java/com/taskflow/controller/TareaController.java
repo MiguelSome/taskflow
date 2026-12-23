@@ -9,10 +9,11 @@ import com.taskflow.entity.EstadoTarea;
 import com.taskflow.entity.Prioridad;
 import com.taskflow.service.TareaService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/tareas")
@@ -31,15 +32,15 @@ public class TareaController {
         return tareaService.crearTarea(request);
     }
     @GetMapping
-    public List<TareaResponse> listarTareas(
+    public Page<TareaResponse> listarTareas(
             @RequestParam(required = false) EstadoTarea estado,
-            @RequestParam(required = false) Prioridad prioridad
+            @RequestParam(required = false) Prioridad prioridad,
+            Pageable pageable
     ) {
-
-        return tareaService.listarTareas(estado, prioridad);
+        return tareaService.listarTareas(estado, prioridad, pageable);
     }
     @PatchMapping("/{id}/estado")
-    public TareaResponse actualizarEStado(@PathVariable Long id,
+    public TareaResponse actualizarEstado(@PathVariable Long id,
                                           @Valid @RequestBody
                                           TareaEstadoUpdateRequest request){
         return tareaService.actualizarEstado(id, request);

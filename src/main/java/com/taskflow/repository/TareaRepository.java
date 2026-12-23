@@ -1,7 +1,10 @@
 package com.taskflow.repository;
 
 import com.taskflow.entity.EstadoTarea;
+import com.taskflow.entity.Prioridad;
 import com.taskflow.entity.Tarea;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,4 +21,39 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
     "WHERE t.creador.id = :managerId " +
     "OR t.asignadoA.manager.id = :managerId")
     List<Tarea> findVisiblesParaManager(@Param("managerId") Long managerId);
+
+    @Query("SELECT t FROM Tarea t " +
+    "WHERE (:estado IS NULL OR t.estado = :estado) "+
+    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)")
+    Page<Tarea> findAllFiltradas(@Param("estado") EstadoTarea estado,
+                                 @Param("prioridad") Prioridad prioridad,
+                                 Pageable pageable);
+
+    @Query("SELECT t FROM Tarea t WHERE t.asignadoA.id = :usuarioId " +
+            "AND (:estado IS NULL OR t.estado = :estado) " +
+            "AND (:prioridad IS NULL OR t.prioridad = :prioridad)")
+    Page<Tarea> findByAsignadoAIdFiltradas(@Param("usuarioId")Long usuarioId,
+                                           @Param("estado") EstadoTarea estado,
+                                           @Param("prioridad")Prioridad prioridad,
+                                           Pageable pageable);
+
+    @Query(
+            value = "SELECT DISTINCT t FROM Tarea t " +
+                    "LEFT JOIN t.asignadoA a " +
+                    "LEFT JOIN a.manager m " +
+                    "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
+                    "AND (:estado IS NULL OR t.estado = :estado) " +
+                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)",
+            countQuery = "SELECT COUNT(DISTINCT t.id) FROM Tarea t " +
+                    "LEFT JOIN t.asignadoA a " +
+                    "LEFT JOIN a.manager m " +
+                    "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
+                    "AND (:estado IS NULL OR t.estado = :estado) " +
+                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)"
+    )
+    Page<Tarea> findVisiblesParaManagerFiltradas(@Param("managerId") Long managerId,
+                                                 @Param("estado") EstadoTarea estado,
+                                                 @Param("prioridad")Prioridad prioridad,
+                                                 Pageable pageable);
 }
+

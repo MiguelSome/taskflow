@@ -14,13 +14,13 @@ import com.taskflow.exception.ResourceNotFoundException;
 import com.taskflow.exception.UnauthorizedException;
 import com.taskflow.repository.TareaRepository;
 import com.taskflow.repository.UsuarioRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 @Service
 public class TareaService {
@@ -103,21 +103,17 @@ public class TareaService {
         );
     }
     @Transactional(readOnly = true)
-    public List<TareaResponse> listarTareas(EstadoTarea estado, Prioridad prioridad) {
+    public Page<TareaResponse> listarTareas(EstadoTarea estado, Prioridad prioridad, Pageable pageable) {
         Usuario usuario = getUsuarioAutenticado();
         String rol = usuario.getRol().getNombre();
-        List<Tarea> tareas = switch (rol){
-            case "ADMIN" -> tareaRepository.findAll();
-            case "MANAGER" -> tareaRepository.findVisiblesParaManager(usuario.getId());
-            case "EMPLOYEE" -> tareaRepository.findByAsignadoA_Id(usuario.getId());
+
+        Page<Tarea> tareas = switch (rol){
+            case "ADMIN" -> tareaRepository.findAllFiltradas(estado, prioridad, pageable);
+            case "MANAGER" -> tareaRepository.findVisiblesParaManagerFiltradas(usuario.getId(), estado, prioridad, pageable);
+            case "EMPLOYEE" -> tareaRepository.findByAsignadoAIdFiltradas(usuario.getId(),  estado, prioridad, pageable);
             default -> throw new ForbiddenException("Rol no autorizado para listar tareas");
         };
-
-        return tareas.stream()
-                .filter(tarea -> estado == null || tarea.getEstado() == estado)
-                .filter(tarea -> prioridad == null || tarea.getPrioridad() == prioridad)
-                .map(this::toResponse)
-                .toList();
+        return tareas.map(this::toResponse);
     }
     @Transactional
     public TareaResponse actualizarEstado(Long tareaId, TareaEstadoUpdateRequest request) {
