@@ -1,0 +1,9 @@
+package com.taskflow.dto;
+
+public record DashboardResumenResponse(
+        long pending,
+        long inProgress,
+        long completed,
+        long total
+) {
+}

@@ -59,11 +59,16 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `EMPLOYEE` puede cambiar el estado solo de sus tareas asignadas.
   - Pruebas manuales 5.7 validadas con usuarios `MANAGER`/`EMPLOYEE` reales (200/401/403 según caso).
   - Paginación y ordenación validadas en `GET /api/tareas` (`page`, `size`, `sort`).
+- Dashboard de métricas (fase 6.1):
+  - `GET /api/dashboard/resumen` (usuario autenticado; contadores respetando visibilidad por rol)
+  - Respuesta con `pending`, `inProgress`, `completed`, `total`
+  - Consultas `COUNT` en BD + `readOnly = true` en el servicio
+  - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo)
 
 ### En progreso / pendiente
 
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
-- Dashboard de métricas.
+- Ampliar dashboard con más métricas (por prioridad, próximas a vencer, etc.).
 - Tests automatizados (JUnit/Mockito).
 - Documentación de API (OpenAPI/Swagger).
 - Frontend (HTML, CSS, JavaScript).
@@ -196,6 +201,7 @@ Authorization: Bearer <tu_token>
 - `GET /api/tareas/{id}` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol)
 - `PATCH /api/tareas/{id}/estado` (ADMIN, MANAGER creador, EMPLOYEE asignado)
 - `PUT /api/tareas/{id}` (ADMIN, MANAGER creador)
+- `GET /api/dashboard/resumen` (ADMIN, MANAGER, EMPLOYEE; contadores según visibilidad)
 
 Ejemplo de creación de usuario:
 
@@ -238,8 +244,8 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 5.8 (paginación/ordenación en tareas + README).
-- Crear endpoints de dashboard/métricas.
+- Hacer commit/push de los cambios de la fase 6.1 (dashboard resumen + README).
+- Ampliar el dashboard con más métricas (por prioridad, próximas a vencer, etc.).
 - Añadir tests (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
 - Desarrollar frontend (HTML, CSS, JavaScript).
 
