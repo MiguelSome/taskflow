@@ -68,5 +68,16 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
 
     long countVisiblesParaManagerByEstado(@Param("managerId") Long managerId,
                                           @Param("estado") EstadoTarea estado);
+
+    long countByPrioridad(Prioridad prioridad);
+
+    long countByAsignadoA_IdAndPrioridad(long usuarioId, Prioridad prioridad);
+    @Query("SELECT COUNT(DISTINCT t.id) FROM Tarea t " +
+            "LEFT JOIN t.asignadoA a " +
+            "LEFT JOIN a.manager m " +
+            "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
+            "AND t.prioridad = :prioridad")
+    long countVisiblesParaManagerByPrioridad(@Param("managerId") Long manager,
+                                             @Param("prioridad") Prioridad prioridad);
 }
 

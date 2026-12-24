@@ -4,6 +4,9 @@ public record DashboardResumenResponse(
         long pending,
         long inProgress,
         long completed,
-        long total
+        long total,
+        long low,
+        long medium,
+        long high
 ) {
 }
