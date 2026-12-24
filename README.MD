@@ -59,16 +59,17 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `EMPLOYEE` puede cambiar el estado solo de sus tareas asignadas.
   - Pruebas manuales 5.7 validadas con usuarios `MANAGER`/`EMPLOYEE` reales (200/401/403 según caso).
   - Paginación y ordenación validadas en `GET /api/tareas` (`page`, `size`, `sort`).
-- Dashboard de métricas (fase 6.1 y 6.2):
+- Dashboard de métricas (fase 6.1, 6.2 y 6.3):
   - `GET /api/dashboard/resumen` (usuario autenticado; contadores respetando visibilidad por rol)
-  - Respuesta con `pending`, `inProgress`, `completed`, `total`, `low`, `medium`, `high`
+  - Respuesta con `pending`, `inProgress`, `completed`, `total`, `low`, `medium`, `high`, `overdue`, `dueSoon`
+  - Reglas de fechas: `overdue` = no completadas con `fechaLimite < ahora`; `dueSoon` = no completadas con `fechaLimite` en los próximos 7 días
   - Consultas `COUNT` en BD + `readOnly = true` en el servicio
-  - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo); `total` coincide con la suma por estado y por prioridad
+  - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo)
 
 ### En progreso / pendiente
 
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
-- Ampliar dashboard con más métricas (próximas a vencer / vencidas, etc.).
+- Recuento de tareas asignadas por usuario y otras métricas opcionales.
 - Tests automatizados (JUnit/Mockito).
 - Documentación de API (OpenAPI/Swagger).
 - Frontend (HTML, CSS, JavaScript).
@@ -201,7 +202,7 @@ Authorization: Bearer <tu_token>
 - `GET /api/tareas/{id}` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol)
 - `PATCH /api/tareas/{id}/estado` (ADMIN, MANAGER creador, EMPLOYEE asignado)
 - `PUT /api/tareas/{id}` (ADMIN, MANAGER creador)
-- `GET /api/dashboard/resumen` (ADMIN, MANAGER, EMPLOYEE; contadores por estado y prioridad según visibilidad)
+- `GET /api/dashboard/resumen` (ADMIN, MANAGER, EMPLOYEE; contadores por estado, prioridad y fechas según visibilidad)
 
 Ejemplo de creación de usuario:
 
@@ -244,10 +245,10 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 6.2 (resumen por prioridad + README).
-- Ampliar el dashboard con más métricas (próximas a vencer / vencidas).
-- Añadir tests automatizados (JUnit/Mockito).
-- Añadir tests (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
+- Hacer commit/push de los cambios de la fase 6.3 (métricas de vencidas/próximas a vencer + README).
+- Añadir tests automatizados (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
+- Completar detalles pendientes de usuarios (edición/desactivación) y tareas (búsqueda por texto).
+- Desarrollar frontend (HTML, CSS, JavaScript).
 - Desarrollar frontend (HTML, CSS, JavaScript).
 
 ## Autor

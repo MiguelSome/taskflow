@@ -7,6 +7,8 @@ public record DashboardResumenResponse(
         long total,
         long low,
         long medium,
-        long high
+        long high,
+        long overdue,
+        long dueSoon
 ) {
 }
