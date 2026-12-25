@@ -66,12 +66,15 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - Ventana `dueSoon` configurable con `app.dashboard.due-soon-days` / `DUE_SOON_DAYS` (por defecto `7`), inyectada por constructor con `@Value`
   - Consultas `COUNT` en BD + `readOnly = true` en el servicio
   - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo)
+- Tests automatizados (fase 7 en progreso, JUnit 5 + Mockito):
+  - `DashboardServiceTest`: resumen de dashboard para ADMIN (conteos por estado/prioridad/fechas)
+  - `TareaServiceTest`: reglas de creación/asignación (EMPLOYEE prohibido, MANAGER fuera de equipo prohibido, MANAGER en su equipo permitido)
 
 ### En progreso / pendiente
 
+- Ampliar cobertura de tests (permisos de cambio de estado/edición, casos de error y controllers).
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Recuento de tareas asignadas por usuario y otras métricas opcionales.
-- Tests automatizados (JUnit/Mockito).
 - Documentación de API (OpenAPI/Swagger).
 - Frontend (HTML, CSS, JavaScript).
 
