@@ -9,6 +9,7 @@ import com.taskflow.exception.ForbiddenException;
 import com.taskflow.exception.UnauthorizedException;
 import com.taskflow.repository.TareaRepository;
 import com.taskflow.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,16 @@ import java.time.LocalDateTime;
 public class DashboardService {
     private final TareaRepository tareaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final long diasProximosAVencer;
 
 
-    public DashboardService(TareaRepository tareaRepository, UsuarioRepository usuarioRepository) {
+    public DashboardService(TareaRepository tareaRepository,
+                            UsuarioRepository usuarioRepository,
+                            @Value("${app.dashboard.due-soon-days:7}") long
+            diasProximosAVencer) {
         this.tareaRepository = tareaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.diasProximosAVencer = diasProximosAVencer;
     }
 
     @Transactional(readOnly = true)
@@ -33,7 +39,7 @@ public class DashboardService {
         String rol = usuario.getRol().getNombre();
 
         LocalDateTime ahora = LocalDateTime.now();
-        LocalDateTime finVentana = ahora.plusDays(7);
+        LocalDateTime finVentana = ahora.plusDays(diasProximosAVencer);
 
         long pending;
         long inProgress;

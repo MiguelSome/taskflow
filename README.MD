@@ -59,10 +59,11 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `EMPLOYEE` puede cambiar el estado solo de sus tareas asignadas.
   - Pruebas manuales 5.7 validadas con usuarios `MANAGER`/`EMPLOYEE` reales (200/401/403 según caso).
   - Paginación y ordenación validadas en `GET /api/tareas` (`page`, `size`, `sort`).
-- Dashboard de métricas (fase 6.1, 6.2 y 6.3):
+- Dashboard de métricas (fase 6.1 a 6.4):
   - `GET /api/dashboard/resumen` (usuario autenticado; contadores respetando visibilidad por rol)
   - Respuesta con `pending`, `inProgress`, `completed`, `total`, `low`, `medium`, `high`, `overdue`, `dueSoon`
-  - Reglas de fechas: `overdue` = no completadas con `fechaLimite < ahora`; `dueSoon` = no completadas con `fechaLimite` en los próximos 7 días
+  - Reglas de fechas: `overdue` = no completadas con `fechaLimite < ahora`; `dueSoon` = no completadas con `fechaLimite` en los próximos N días (configurable)
+  - Ventana `dueSoon` configurable con `app.dashboard.due-soon-days` / `DUE_SOON_DAYS` (por defecto `7`), inyectada por constructor con `@Value`
   - Consultas `COUNT` en BD + `readOnly = true` en el servicio
   - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo)
 
@@ -245,10 +246,9 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 6.3 (métricas de vencidas/próximas a vencer + README).
-- Añadir tests automatizados (JUnit/Mockito) y documentación API (OpenAPI/Swagger).
+- Hacer commit/push de los cambios de la fase 6.4 (ventana `dueSoon` configurable + README).
+- Añadir tests automatizados (JUnit 5 + Mockito) y documentación API (OpenAPI/Swagger).
 - Completar detalles pendientes de usuarios (edición/desactivación) y tareas (búsqueda por texto).
-- Desarrollar frontend (HTML, CSS, JavaScript).
 - Desarrollar frontend (HTML, CSS, JavaScript).
 
 ## Autor
