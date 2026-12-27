@@ -68,11 +68,11 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - Validado con ADMIN, MANAGER, EMPLOYEE (con equipo) y EMPLOYEE (sin equipo)
 - Tests automatizados (fase 7 en progreso, JUnit 5 + Mockito):
   - `DashboardServiceTest`: resumen de dashboard para ADMIN (conteos por estado/prioridad/fechas)
-  - `TareaServiceTest`: reglas de creación/asignación (EMPLOYEE prohibido, MANAGER fuera de equipo prohibido, MANAGER en su equipo permitido)
+  - `TareaServiceTest`: creación/asignación, cambio de estado y edición por rol (9 tests: permisos permitidos/denegados y `save()` no ejecutado en casos prohibidos)
 
 ### En progreso / pendiente
 
-- Ampliar cobertura de tests (permisos de cambio de estado/edición, casos de error y controllers).
+- Ampliar cobertura de tests (casos de error/not found, visibilidad por rol en listado, y controllers con MockMvc).
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Recuento de tareas asignadas por usuario y otras métricas opcionales.
 - Documentación de API (OpenAPI/Swagger).
