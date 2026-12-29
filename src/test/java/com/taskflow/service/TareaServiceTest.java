@@ -14,9 +14,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -195,6 +200,64 @@ public class TareaServiceTest {
 
         assertThrows(ForbiddenException.class, () -> tareaService.actualizarTarea(10L, request));
         verify(tareaRepository, never()).save(any());
+    }
+
+    @Test
+    void listarTareas_admin_usaFindAllFiltradas() {
+        Usuario admin = usuarioConRol(1L, "Admin", "admin@taskflow.com", "ADMIN", null);
+        Tarea tarea = tareaConId(10L, "Tarea admin", "Desc", Prioridad.HIGH, admin);
+
+        autenticar(admin.getEmail());
+        when(usuarioRepository.findByEmailWithRole(admin.getEmail())).thenReturn(Optional.of(admin));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(tareaRepository.findAllFiltradas(null, null, pageable))
+                .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
+
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+
+        assertEquals(1, resultado.getContent().size());
+        assertEquals(10L, resultado.getContent().get(0).id());
+        verify(tareaRepository).findAllFiltradas(null, null, pageable);
+        verify(tareaRepository, never()).findVisiblesParaManagerFiltradas(any(), any(), any(), any());
+        verify(tareaRepository, never()).findByAsignadoAIdFiltradas(any(), any(), any(), any());
+    }
+
+    @Test
+    void listarTareas_manager_usaConsultaDeSuAmbito() {
+        Usuario manager = usuarioConRol(2L, "Manager", "manager@taskflow.com", "MANAGER", null);
+        Tarea tarea = tareaConId(10L, "Tarea manager", "Desc", Prioridad.MEDIUM, manager);
+
+        autenticar(manager.getEmail());
+        when(usuarioRepository.findByEmailWithRole(manager.getEmail())).thenReturn(Optional.of(manager));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(tareaRepository.findVisiblesParaManagerFiltradas(2L, null, null, pageable))
+                .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
+
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+
+        assertEquals(1, resultado.getTotalElements());
+        verify(tareaRepository).findVisiblesParaManagerFiltradas(2L, null, null, pageable);
+        verify(tareaRepository, never()).findAllFiltradas(any(), any(), any());
+    }
+
+    @Test
+    void listarTareas_employee_usaConsultaPorAsignado() {
+        Usuario employee = usuarioConRol(3L, "Empleado", "emp@taskflow.com", "EMPLOYEE", null);
+        Usuario creador = usuarioConRol(2L, "Manager", "manager@taskflow.com", "MANAGER", null);
+        Tarea tarea = tareaConId(10L, "Tarea employee", "Desc", Prioridad.LOW, creador);
+        tarea.setAsignadoA(employee);
+
+        autenticar(employee.getEmail());
+        when(usuarioRepository.findByEmailWithRole(employee.getEmail())).thenReturn(Optional.of(employee));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(tareaRepository.findByAsignadoAIdFiltradas(3L, null, null, pageable))
+                .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+
+        assertEquals(1, resultado.getContent().size());
+        assertEquals(3L, resultado.getContent().get(0).asignadoAId());
+        verify(tareaRepository).findByAsignadoAIdFiltradas(3L, null, null, pageable);
+        verify(tareaRepository, never()).findAllFiltradas(any(), any(), any());
     }
 
 
