@@ -71,13 +71,17 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `TareaServiceTest`: creación/asignación, cambio de estado, edición y visibilidad en listado por rol (12 tests; permisos permitidos/denegados y verificación de consultas por rol)
   - `DashboardControllerSecurityTest`: seguridad web con MockMvc (`GET /api/dashboard/resumen` devuelve 401 sin token y 200 con token válido simulado)
   - `UsuarioControllerSecurityTest`: autorización por rol con MockMvc (`GET /api/usuarios` devuelve 403 para EMPLOYEE y 200 para ADMIN)
+- Documentación API con OpenAPI/Swagger (fase 8):
+  - Swagger UI disponible en `/swagger-ui/index.html`
+  - Especificación OpenAPI en `/v3/api-docs`
+  - Configuración `bearerAuth` (JWT) con botón **Authorize** en Swagger
+  - Metadatos básicos de la API (título, versión, descripción)
 
 ### En progreso / pendiente
 
 - Ampliar cobertura de tests (casos de error/not found y más endpoints/controllers con MockMvc).
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Recuento de tareas asignadas por usuario y otras métricas opcionales.
-- Completar documentación API (OpenAPI/Swagger: esquema JWT/Authorize y metadatos).
 - Frontend (HTML, CSS, JavaScript).
 
 ## Stack tecnológico
@@ -253,9 +257,9 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 8.1 (Swagger/OpenAPI base + README).
-- Completar documentación OpenAPI (botón Authorize JWT y metadatos de API).
+- Hacer commit/push de los cambios de la fase 8.2 (OpenAPI JWT Authorize + metadatos + README).
 - Completar detalles pendientes de usuarios (edición/desactivación) y tareas (búsqueda por texto).
+- Añadir más cobertura de tests (casos de error/not found) y/o documentación de respuestas en OpenAPI.
 - Desarrollar frontend (HTML, CSS, JavaScript).
 
 ## Autor
