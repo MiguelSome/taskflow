@@ -32,6 +32,7 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
 - API de usuarios (protegida por rol `ADMIN`):
   - `GET /api/usuarios` (listar)
   - `POST /api/usuarios` (crear)
+  - `PATCH /api/usuarios/{id}/desactivar` (desactivación / soft delete, conserva historial)
 - Autenticación con JWT:
   - `POST /api/auth/login` (emite token JWT)
 - Autorización por rol con Spring Security + filtro JWT.
@@ -209,6 +210,7 @@ Authorization: Bearer <tu_token>
 - `GET /api/roles` (ADMIN)
 - `GET /api/usuarios` (ADMIN)
 - `POST /api/usuarios` (ADMIN)
+- `PATCH /api/usuarios/{id}/desactivar` (ADMIN; `activo=false`, sin borrado físico)
 - `POST /api/tareas` (ADMIN, MANAGER)
 - `GET /api/tareas` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol; filtros opcionales `estado`, `prioridad`; paginación y ordenación con `page`, `size`, `sort`)
 - `GET /api/tareas/{id}` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol)
@@ -257,8 +259,8 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 8.2 (OpenAPI JWT Authorize + metadatos + README).
-- Completar detalles pendientes de usuarios (edición/desactivación) y tareas (búsqueda por texto).
+- Hacer commit/push de los cambios de la fase 9.1 (desactivar usuario / soft delete + README).
+- Completar detalles pendientes de usuarios (edición) y tareas (búsqueda por texto).
 - Añadir más cobertura de tests (casos de error/not found) y/o documentación de respuestas en OpenAPI.
 - Desarrollar frontend (HTML, CSS, JavaScript).
 

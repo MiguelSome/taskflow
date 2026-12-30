@@ -59,6 +59,14 @@ public class UsuarioService {
         Usuario guardado = usuarioRepository.save(usuario);
         return toResponse(guardado);
     }
+    @Transactional
+    public UsuarioResponse desactivarUsuario(Long id){
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        usuario.setActivo(false);
+        Usuario guardado = usuarioRepository.save(usuario);
+        return toResponse(guardado);
+    }
 
     private UsuarioResponse toResponse(Usuario usuario){
         Long managerId = usuario.getManager() != null ? usuario.getManager().getId() : null;

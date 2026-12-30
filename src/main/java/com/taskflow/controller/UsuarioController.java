@@ -2,6 +2,7 @@ package com.taskflow.controller;
 
 import com.taskflow.dto.UsuarioCreateRequest;
 import com.taskflow.dto.UsuarioResponse;
+import com.taskflow.entity.Usuario;
 import com.taskflow.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.boot.autoconfigure.graphql.GraphQlProperties;
@@ -25,6 +26,11 @@ public class UsuarioController {
     @ResponseStatus(HttpStatus.CREATED)
     public UsuarioResponse crearUsuario(@Valid @RequestBody UsuarioCreateRequest request){
         return usuarioService.crearUsuario(request);
+    }
+
+    @PatchMapping("/{id}/desactivar")
+    public UsuarioResponse desactivarUsuario(@PathVariable Long id){
+        return usuarioService.desactivarUsuario(id);
     }
 
 }
