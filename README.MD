@@ -77,7 +77,7 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
 - Ampliar cobertura de tests (casos de error/not found y más endpoints/controllers con MockMvc).
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Recuento de tareas asignadas por usuario y otras métricas opcionales.
-- Documentación de API (OpenAPI/Swagger).
+- Completar documentación API (OpenAPI/Swagger: esquema JWT/Authorize y metadatos).
 - Frontend (HTML, CSS, JavaScript).
 
 ## Stack tecnológico
@@ -180,6 +180,8 @@ La API arranca en:
 
 - `GET /api/health` — health check
 - `POST /api/auth/login` — login y emisión de JWT
+- `GET /swagger-ui/index.html` — documentación interactiva Swagger UI
+- `GET /v3/api-docs` — especificación OpenAPI (JSON)
 
 Ejemplo de login:
 
@@ -251,8 +253,8 @@ curl -X POST http://localhost:8080/api/tareas \
 
 ## Próximos pasos
 
-- Hacer commit/push de los cambios de la fase 6.4 (ventana `dueSoon` configurable + README).
-- Añadir tests automatizados (JUnit 5 + Mockito) y documentación API (OpenAPI/Swagger).
+- Hacer commit/push de los cambios de la fase 8.1 (Swagger/OpenAPI base + README).
+- Completar documentación OpenAPI (botón Authorize JWT y metadatos de API).
 - Completar detalles pendientes de usuarios (edición/desactivación) y tareas (búsqueda por texto).
 - Desarrollar frontend (HTML, CSS, JavaScript).
 
