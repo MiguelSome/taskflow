@@ -69,10 +69,11 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
 - Tests automatizados (fase 7 en progreso, JUnit 5 + Mockito):
   - `DashboardServiceTest`: resumen de dashboard para ADMIN (conteos por estado/prioridad/fechas)
   - `TareaServiceTest`: creación/asignación, cambio de estado, edición y visibilidad en listado por rol (12 tests; permisos permitidos/denegados y verificación de consultas por rol)
+  - `DashboardControllerSecurityTest`: seguridad web con MockMvc (`GET /api/dashboard/resumen` devuelve 401 sin token y 200 con token válido simulado)
 
 ### En progreso / pendiente
 
-- Ampliar cobertura de tests (casos de error/not found y controllers con MockMvc).
+- Ampliar cobertura de tests (casos 403/errores y más endpoints/controllers con MockMvc).
 - Reglas adicionales de autorización de negocio y casos límite (si aparecen).
 - Recuento de tareas asignadas por usuario y otras métricas opcionales.
 - Documentación de API (OpenAPI/Swagger).
