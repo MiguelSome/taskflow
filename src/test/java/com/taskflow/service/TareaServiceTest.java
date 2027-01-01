@@ -210,16 +210,16 @@ public class TareaServiceTest {
         autenticar(admin.getEmail());
         when(usuarioRepository.findByEmailWithRole(admin.getEmail())).thenReturn(Optional.of(admin));
         Pageable pageable = PageRequest.of(0, 10);
-        when(tareaRepository.findAllFiltradas(null, null, pageable))
+        when(tareaRepository.findAllFiltradas(null, null, null, pageable))
                 .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
 
-        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, null, pageable);
 
         assertEquals(1, resultado.getContent().size());
         assertEquals(10L, resultado.getContent().get(0).id());
-        verify(tareaRepository).findAllFiltradas(null, null, pageable);
-        verify(tareaRepository, never()).findVisiblesParaManagerFiltradas(any(), any(), any(), any());
-        verify(tareaRepository, never()).findByAsignadoAIdFiltradas(any(), any(), any(), any());
+        verify(tareaRepository).findAllFiltradas(null, null, null, pageable);
+        verify(tareaRepository, never()).findVisiblesParaManagerFiltradas(any(), any(), any(), any(), any());
+        verify(tareaRepository, never()).findByAsignadoAIdFiltradas(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -230,14 +230,14 @@ public class TareaServiceTest {
         autenticar(manager.getEmail());
         when(usuarioRepository.findByEmailWithRole(manager.getEmail())).thenReturn(Optional.of(manager));
         Pageable pageable = PageRequest.of(0, 10);
-        when(tareaRepository.findVisiblesParaManagerFiltradas(2L, null, null, pageable))
+        when(tareaRepository.findVisiblesParaManagerFiltradas(2L, null, null, null, pageable))
                 .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
 
-        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, null, pageable);
 
         assertEquals(1, resultado.getTotalElements());
-        verify(tareaRepository).findVisiblesParaManagerFiltradas(2L, null, null, pageable);
-        verify(tareaRepository, never()).findAllFiltradas(any(), any(), any());
+        verify(tareaRepository).findVisiblesParaManagerFiltradas(2L, null, null, null, pageable);
+        verify(tareaRepository, never()).findAllFiltradas(any(), any(), any(), any());
     }
 
     @Test
@@ -250,14 +250,31 @@ public class TareaServiceTest {
         autenticar(employee.getEmail());
         when(usuarioRepository.findByEmailWithRole(employee.getEmail())).thenReturn(Optional.of(employee));
         Pageable pageable = PageRequest.of(0, 10);
-        when(tareaRepository.findByAsignadoAIdFiltradas(3L, null, null, pageable))
+        when(tareaRepository.findByAsignadoAIdFiltradas(3L, null, null, null, pageable))
                 .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
-        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, pageable);
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, null, pageable);
 
         assertEquals(1, resultado.getContent().size());
         assertEquals(3L, resultado.getContent().get(0).asignadoAId());
-        verify(tareaRepository).findByAsignadoAIdFiltradas(3L, null, null, pageable);
-        verify(tareaRepository, never()).findAllFiltradas(any(), any(), any());
+        verify(tareaRepository).findByAsignadoAIdFiltradas(3L, null, null, null, pageable);
+        verify(tareaRepository, never()).findAllFiltradas(any(), any(),any(), any());
+    }
+
+    @Test
+    void listarTareas_admin_normalizaQYLoPasaAlRepositorio() {
+        Usuario admin = usuarioConRol(1L, "Admin", "admin@taskflow.com", "ADMIN", null);
+        Tarea tarea = tareaConId(10L, "Informe mensual", "Desc", Prioridad.HIGH, admin);
+
+        autenticar(admin.getEmail());
+        when(usuarioRepository.findByEmailWithRole(admin.getEmail())).thenReturn(Optional.of(admin));
+        Pageable pageable = PageRequest.of(0, 10);
+        when(tareaRepository.findAllFiltradas(null, null, "informe", pageable))
+                .thenReturn(new PageImpl<>(List.of(tarea), pageable, 1));
+
+        Page<TareaResponse> resultado = tareaService.listarTareas(null, null, "  informe  ", pageable);
+
+        assertEquals(1, resultado.getContent().size());
+        verify(tareaRepository).findAllFiltradas(null, null, "informe", pageable);
     }
 
 

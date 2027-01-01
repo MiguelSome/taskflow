@@ -103,14 +103,15 @@ public class TareaService {
         );
     }
     @Transactional(readOnly = true)
-    public Page<TareaResponse> listarTareas(EstadoTarea estado, Prioridad prioridad, Pageable pageable) {
+    public Page<TareaResponse> listarTareas(EstadoTarea estado, Prioridad prioridad, String q, Pageable pageable) {
         Usuario usuario = getUsuarioAutenticado();
         String rol = usuario.getRol().getNombre();
+        String textoBusqueda = (q == null || q.isBlank()) ? null : q.trim();
 
         Page<Tarea> tareas = switch (rol){
-            case "ADMIN" -> tareaRepository.findAllFiltradas(estado, prioridad, pageable);
-            case "MANAGER" -> tareaRepository.findVisiblesParaManagerFiltradas(usuario.getId(), estado, prioridad, pageable);
-            case "EMPLOYEE" -> tareaRepository.findByAsignadoAIdFiltradas(usuario.getId(),  estado, prioridad, pageable);
+            case "ADMIN" -> tareaRepository.findAllFiltradas(estado, prioridad, textoBusqueda,pageable);
+            case "MANAGER" -> tareaRepository.findVisiblesParaManagerFiltradas(usuario.getId(), estado, prioridad, textoBusqueda,pageable);
+            case "EMPLOYEE" -> tareaRepository.findByAsignadoAIdFiltradas(usuario.getId(),  estado, prioridad,textoBusqueda, pageable);
             default -> throw new ForbiddenException("Rol no autorizado para listar tareas");
         };
         return tareas.map(this::toResponse);

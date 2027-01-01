@@ -47,7 +47,7 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
 - Módulo de tareas (fase 5 completada en backend base):
   - `POST /api/tareas` (crear tarea)
   - `GET /api/tareas` (listar tareas visibles según rol)
-  - `GET /api/tareas?estado=...&prioridad=...&page=0&size=10&sort=fechaCreacion,desc` (filtros opcionales + paginación/ordenación)
+  - `GET /api/tareas?estado=...&prioridad=...&q=...&page=0&size=10&sort=fechaCreacion,desc` (filtros opcionales + búsqueda por texto + paginación/ordenación)
   - `GET /api/tareas/{id}` (detalle de tarea con control de visibilidad)
   - `PATCH /api/tareas/{id}/estado` (cambiar estado con reglas por rol)
   - `PUT /api/tareas/{id}` (editar tarea con reglas por rol)
@@ -60,6 +60,7 @@ Construir una aplicación backend sólida y mantenible para gestionar el trabajo
   - `EMPLOYEE` puede cambiar el estado solo de sus tareas asignadas.
   - Pruebas manuales 5.7 validadas con usuarios `MANAGER`/`EMPLOYEE` reales (200/401/403 según caso).
   - Paginación y ordenación validadas en `GET /api/tareas` (`page`, `size`, `sort`).
+  - Búsqueda por texto (`q`) en título/descripción (case-insensitive), combinable con filtros y respetando visibilidad por rol.
 - Dashboard de métricas (fase 6.1 a 6.4):
   - `GET /api/dashboard/resumen` (usuario autenticado; contadores respetando visibilidad por rol)
   - Respuesta con `pending`, `inProgress`, `completed`, `total`, `low`, `medium`, `high`, `overdue`, `dueSoon`
@@ -212,7 +213,7 @@ Authorization: Bearer <tu_token>
 - `POST /api/usuarios` (ADMIN)
 - `PATCH /api/usuarios/{id}/desactivar` (ADMIN; `activo=false`, sin borrado físico)
 - `POST /api/tareas` (ADMIN, MANAGER)
-- `GET /api/tareas` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol; filtros opcionales `estado`, `prioridad`; paginación y ordenación con `page`, `size`, `sort`)
+- `GET /api/tareas` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol; filtros opcionales `estado`, `prioridad`; búsqueda por texto `q`; paginación y ordenación con `page`, `size`, `sort`)
 - `GET /api/tareas/{id}` (ADMIN, MANAGER, EMPLOYEE; visibilidad según rol)
 - `PATCH /api/tareas/{id}/estado` (ADMIN, MANAGER creador, EMPLOYEE asignado)
 - `PUT /api/tareas/{id}` (ADMIN, MANAGER creador)
@@ -260,7 +261,7 @@ curl -X POST http://localhost:8080/api/tareas \
 ## Próximos pasos
 
 - Hacer commit/push de los cambios de la fase 9.1 (desactivar usuario / soft delete + README).
-- Completar detalles pendientes de usuarios (edición) y tareas (búsqueda por texto).
+- Completar detalles pendientes de usuarios (edición) y añadir más mejoras de tareas (ej. tests de error/not found).
 - Añadir más cobertura de tests (casos de error/not found) y/o documentación de respuestas en OpenAPI.
 - Desarrollar frontend (HTML, CSS, JavaScript).
 

@@ -25,17 +25,23 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
 
     @Query("SELECT t FROM Tarea t " +
     "WHERE (:estado IS NULL OR t.estado = :estado) "+
-    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)")
+    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)" +
+    "AND (:q IS NULL OR LOWER(t.titulo) LIKE LOWER (CONCAT('%', :q, '%'))"+
+    "OR LOWER(t.descripcion) LIKE LOWER (CONCAT('%', :q, '%')))")
     Page<Tarea> findAllFiltradas(@Param("estado") EstadoTarea estado,
                                  @Param("prioridad") Prioridad prioridad,
+                                 @Param("q") String q,
                                  Pageable pageable);
 
     @Query("SELECT t FROM Tarea t WHERE t.asignadoA.id = :usuarioId " +
             "AND (:estado IS NULL OR t.estado = :estado) " +
-            "AND (:prioridad IS NULL OR t.prioridad = :prioridad)")
+            "AND (:prioridad IS NULL OR t.prioridad = :prioridad) " +
+            "AND (:q IS NULL OR LOWER(t.titulo) LIKE LOWER(CONCAT('%', :q, '%')) " +
+            "OR LOWER(t.descripcion) LIKE LOWER(CONCAT('%', :q, '%')))")
     Page<Tarea> findByAsignadoAIdFiltradas(@Param("usuarioId")Long usuarioId,
                                            @Param("estado") EstadoTarea estado,
                                            @Param("prioridad")Prioridad prioridad,
+                                           @Param("q") String q,
                                            Pageable pageable);
 
     @Query(
@@ -44,17 +50,22 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
                     "LEFT JOIN a.manager m " +
                     "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
                     "AND (:estado IS NULL OR t.estado = :estado) " +
-                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)",
+                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad) " +
+                    "AND (:q IS NULL OR LOWER(t.titulo) LIKE LOWER(CONCAT('%', :q, '%'))" +
+                    "OR LOWER(t.descripcion) LIKE LOWER(CONCAT('%', :q, '%')))",
             countQuery = "SELECT COUNT(DISTINCT t.id) FROM Tarea t " +
                     "LEFT JOIN t.asignadoA a " +
                     "LEFT JOIN a.manager m " +
                     "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
                     "AND (:estado IS NULL OR t.estado = :estado) " +
-                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad)"
+                    "AND (:prioridad IS NULL OR t.prioridad = :prioridad) " +
+                    "AND (:q IS NULL OR LOWER(t.titulo) LIKE LOWER(CONCAT('%', :q, '%')) " +
+                    "OR LOWER(t.descripcion) LIKE LOWER(CONCAT('%', :q, '%')))"
     )
     Page<Tarea> findVisiblesParaManagerFiltradas(@Param("managerId") Long managerId,
                                                  @Param("estado") EstadoTarea estado,
                                                  @Param("prioridad")Prioridad prioridad,
+                                                 @Param("q") String q,
                                                  Pageable pageable);
 
     long countByEstado(EstadoTarea estado);
@@ -66,7 +77,6 @@ public interface TareaRepository extends JpaRepository<Tarea, Long> {
             "LEFT JOIN a.manager m " +
             "WHERE (t.creador.id = :managerId OR m.id = :managerId) " +
             "AND t.estado = :estado")
-
     long countVisiblesParaManagerByEstado(@Param("managerId") Long managerId,
                                           @Param("estado") EstadoTarea estado);
 

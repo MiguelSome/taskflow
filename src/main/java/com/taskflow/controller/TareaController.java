@@ -35,9 +35,10 @@ public class TareaController {
     public Page<TareaResponse> listarTareas(
             @RequestParam(required = false) EstadoTarea estado,
             @RequestParam(required = false) Prioridad prioridad,
+            @RequestParam(required = false) String q,
             Pageable pageable
     ) {
-        return tareaService.listarTareas(estado, prioridad, pageable);
+        return tareaService.listarTareas(estado, prioridad, q, pageable);
     }
     @PatchMapping("/{id}/estado")
     public TareaResponse actualizarEstado(@PathVariable Long id,
